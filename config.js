@@ -428,3 +428,14 @@ window.verifyOtp = verifyOtp;
 window.resendOtp = resendOtp;
 window.requireLogin = requireLogin;
 window.saveCurrentPageAndRedirect = saveCurrentPageAndRedirect;
+
+
+
+// Service Worker
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js")
+      .then(() => console.log("Service Worker registered"))
+      .catch((error) => console.error("Service Worker error:", error));
+  });
+}
