@@ -324,3 +324,14 @@ function logout() {
   showToast("Logged out", "info");
   setTimeout(() => { window.location.href = "index.html"; }, 500);
 }
+
+window.toggleProfileMenu = toggleProfileMenu;
+window.goToAdmin = goToAdmin;
+window.closeAdminLogin = closeAdminLogin;
+window.handleAdminLogin = handleAdminLogin;
+window.openChangePassModal = openChangePassModal;
+window.closeChangePassModal = closeChangePassModal;
+window.handleChangePassword = handleChangePassword;
+window.logout = logout;
+window.handleSearch = handleSearch;
+window.filterGenre = filterGenre;
