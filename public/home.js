@@ -335,3 +335,4 @@ window.handleChangePassword = handleChangePassword;
 window.logout = logout;
 window.handleSearch = handleSearch;
 window.filterGenre = filterGenre;
+window.toggleProfileMenu = toggleProfileMenu;
