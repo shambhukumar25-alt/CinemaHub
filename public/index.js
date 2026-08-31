@@ -153,3 +153,16 @@ async function handleRegisterSubmit(e) {
     showToast(res.message || "Invalid OTP", "error");
   }
 }
+
+
+window.openAuthModal = openAuthModal;
+window.closeAuthModal = closeAuthModal;
+window.switchAuth = switchAuth;
+window.startWithEmail = startWithEmail;
+window.handleLogin = handleLogin;
+window.handleSendOtp = handleSendOtp;
+window.handleRegisterSubmit = handleRegisterSubmit;
+
+
+
+
