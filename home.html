@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="favico.ico" type="image/x-icon">
+  <title>CinemaHub</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="./home.css">
+</head>
+
+<body>
+
+  <!-- Smart Auto-Hiding Navbar (DOUBLE CLICK OPENS ADMIN LOGIN) -->
+  <header class="navbar" id="navbar" title="💡 Tip: Double click navbar to open Secret Admin Login!">
+    <div class="nav-container">
+
+      <div class="brand" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+        <div class="logo-box"><i class="fa-solid fa-play"></i></div>
+        <span class="brand-text">CINEMA<span>HUB</span></span>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="#hero" class="nav-item active">Home</a>
+        <a href="#movies-sec" class="nav-item">Movies</a>
+        <a href="#series-sec" class="nav-item">Web Series</a>
+      </nav>
+
+      <div class="nav-right">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="home-search" placeholder="Search movies, genre..." oninput="handleSearch(this.value)">
+        </div>
+
+        <!-- Profile Corner Pill -->
+        <div class="profile-pill" onclick="toggleProfileMenu(event)">
+          <div class="avatar-circle" id="user-initial">U</div>
+          <span class="user-name" id="user-display">User</span>
+          <span class="admin-badge" id="admin-badge" style="display:none;">ADMIN</span>
+          <i class="fa-solid fa-chevron-down" style="font-size:0.75rem;color:#9ca3af;"></i>
+        </div>
+
+        <!-- Profile Dropdown -->
+        <div class="profile-dropdown" id="profile-dropdown">
+          <div class="profile-head">
+            <strong id="menu-name">User</strong>
+            <span id="menu-email">user@email.com</span>
+          </div>
+          <a href="javascript:void(0)" class="menu-item admin-link" id="menu-admin-btn" onclick="goToAdmin()"
+            style="display:none;">
+            <i class="fa-solid fa-crown text-gold"></i> Admin Console
+          </a>
+          <a href="javascript:void(0)" class="menu-item" onclick="openChangePassModal()">
+            <i class="fa-solid fa-key"></i> Change Password
+          </a>
+          <a href="javascript:void(0)" class="menu-item text-danger" onclick="logout()">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Hero Carousel -->
+  <section class="hero" id="hero">
+    <div class="hero-bg" id="hero-bg"></div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <div class="meta-row">
+        <span class="tag tag-red">FEATURED</span>
+        <span class="tag tag-glass" id="hero-quality">4K UHD</span>
+        <span id="hero-year">2024</span>
+      </div>
+      <h1 class="hero-title" id="hero-title">Loading Featured...</h1>
+      <p class="hero-genre" id="hero-genre">Action • Thriller</p>
+      <p class="hero-desc" id="hero-desc">Discover the top trending blockbusters right here on CinemaHub.</p>
+
+      <div class="hero-btn-row">
+        <button class="btn btn-white" id="hero-play-btn"><i class="fa-solid fa-play"></i> Watch Now</button>
+        <button class="btn btn-glass" id="hero-trailer-btn"><i class="fa-solid fa-film"></i> Trailer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Grids -->
+  <main class="main-body container">
+
+    <!-- Genre Filter Chips -->
+    <div class="genre-row">
+      <button class="chip active" onclick="filterGenre('all', this)">All</button>
+      <button class="chip" onclick="filterGenre('Action', this)">Action</button>
+      <button class="chip" onclick="filterGenre('Thriller', this)">Thriller</button>
+      <button class="chip" onclick="filterGenre('Drama', this)">Drama</button>
+      <button class="chip" onclick="filterGenre('Comedy', this)">Comedy</button>
+      <button class="chip" onclick="filterGenre('Crime', this)">Crime</button>
+    </div>
+
+    <!-- Movies Section -->
+    <section class="content-sec" id="movies-sec">
+      <div class="sec-header">
+        <h2><i class="fa-solid fa-clapperboard text-red"></i> Trending Movies</h2>
+      </div>
+      <div class="media-grid" id="movies-grid"></div>
+    </section>
+
+    <!-- Series Section -->
+    <section class="content-sec" id="series-sec">
+      <div class="sec-header">
+        <h2><i class="fa-solid fa-tv text-cyan"></i> Popular Web Series</h2>
+      </div>
+      <div class="media-grid" id="series-grid"></div>
+    </section>
+
+  </main>
+
+  <!-- CHANGE PASSWORD MODAL -->
+  <div class="modal" id="change-pass-modal">
+    <div class="admin-auth-box">
+      <button class="close-btn" onclick="closeChangePassModal()"><i class="fa-solid fa-xmark"></i></button>
+      <div class="admin-modal-head">
+        <i class="fa-solid fa-key text-gold admin-icon"></i>
+        <h3>Change Password</h3>
+        <p>Enter your current password and create a new password.</p>
+      </div>
+      <form onsubmit="handleChangePassword(event)">
+        <div class="input-grp">
+          <label>Current Password</label>
+          <input type="password" id="cp-current-pass" placeholder="Enter old password" required>
+        </div>
+        <div class="input-grp">
+          <label>New Password (Min 6 chars)</label>
+          <input type="password" id="cp-new-pass" placeholder="Enter new password" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-red btn-block" id="btn-cp-submit">Update Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SECRET ADMIN LOGIN POPUP (Triggers on Navbar Double Click) -->
+  <div class="modal" id="admin-login-modal">
+    <div class="admin-auth-box">
+      <button class="close-btn" onclick="closeAdminLogin()"><i class="fa-solid fa-xmark"></i></button>
+      <div class="admin-modal-head">
+        <i class="fa-solid fa-crown text-gold admin-icon"></i>
+        <h3>Admin Portal Login</h3>
+        <p>Enter your Administrator credentials to open Admin Panel.</p>
+      </div>
+      <form onsubmit="handleAdminLogin(event)">
+        <div class="input-grp">
+          <label>Admin Email</label>
+          <input type="email" id="adm-login-email" required>
+        </div>
+        <div class="input-grp">
+          <label>Admin Password</label>
+          <input type="password" id="adm-login-pass" required>
+        </div>
+        <button type="submit" class="btn btn-red btn-block" id="btn-adm-login">Unlock Admin Console</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="config.js"></script>
+  <script src="./public/home.js" defer></script>
+</body>
+
+</html>

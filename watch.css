@@ -1,0 +1,1816 @@
+/* =====================================================
+   CINEMAHUB WATCH PLAYER
+===================================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --red: #e50914;
+  --red-dark: #b20710;
+
+  --bg: #07080a;
+  --panel: #101218;
+  --panel-2: #171923;
+
+  --text: #fff;
+  --muted: #9ca3af;
+
+  --border: rgba(255,255,255,.08);
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  min-height: 100vh;
+
+  background:
+    radial-gradient(
+      circle at 50% -10%,
+      rgba(229,9,20,.10),
+      transparent 42%
+    ),
+    var(--bg);
+
+  color: var(--text);
+
+  font-family: "Inter", sans-serif;
+
+  overflow-x: hidden;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.watch-header {
+  height: 68px;
+
+  padding: 0 28px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 18px;
+
+  position: sticky;
+  top: 0;
+
+  z-index: 100;
+
+  background: rgba(12,14,20,.90);
+
+  backdrop-filter: blur(18px);
+
+  border-bottom: 1px solid var(--border);
+}
+
+.back-btn {
+  border: 0;
+
+  background: #1a1d26;
+
+  color: white;
+
+  padding: 10px 16px;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  transition: .2s;
+}
+
+.back-btn:hover {
+  background: var(--red);
+
+  transform: translateY(-1px);
+}
+
+.header-title {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.header-title small {
+  display: block;
+
+  color: var(--red);
+
+  font-size: 8px;
+
+  font-weight: 800;
+
+  letter-spacing: 1.5px;
+
+  margin-bottom: 2px;
+}
+
+.header-title h3 {
+  font-family: "Outfit", sans-serif;
+
+  font-size: 16px;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+.header-actions {
+  display: flex;
+
+  gap: 7px;
+}
+
+.header-icon-btn {
+  width: 38px;
+  height: 38px;
+
+  border: 1px solid var(--border);
+
+  background: #161922;
+
+  color: white;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  transition: .2s;
+}
+
+.header-icon-btn:hover {
+  background: var(--red);
+
+  border-color: var(--red);
+}
+
+
+/* =====================================================
+   MAIN
+===================================================== */
+
+.theater-container {
+  width: min(1400px, 100%);
+
+  margin: 25px auto 80px;
+
+  padding: 0 24px;
+}
+
+
+/* =====================================================
+   PLAYER
+===================================================== */
+
+.player-container {
+  width: 100%;
+}
+
+.video-stage {
+  width: 100%;
+
+  aspect-ratio: 16 / 9;
+
+  position: relative;
+
+  overflow: hidden;
+
+  background: #000;
+
+  border-radius: 14px;
+
+  box-shadow:
+    0 25px 80px rgba(0,0,0,.75),
+    0 0 0 1px rgba(255,255,255,.04);
+
+  user-select: none;
+}
+
+.native-player {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: contain;
+
+  background: #000;
+}
+
+
+/* Hide native controls because custom controls are used */
+
+.native-player::-webkit-media-controls {
+  display: none !important;
+}
+
+
+/* =====================================================
+   EXTERNAL PLAYERS
+===================================================== */
+
+.external-player {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  display: none;
+
+  border: 0;
+
+  background: #000;
+}
+
+.youtube-player {
+  z-index: 2;
+}
+
+.vimeo-container {
+  z-index: 2;
+}
+
+.vimeo-container iframe {
+  width: 100%;
+  height: 100%;
+
+  border: 0;
+}
+
+
+/* =====================================================
+   LOADING
+===================================================== */
+
+.player-loading {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 50;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 14px;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(30,30,30,.4),
+      rgba(0,0,0,.95)
+    );
+
+  transition: .3s;
+}
+
+.player-loading.hidden {
+  opacity: 0;
+
+  pointer-events: none;
+}
+
+.loader {
+  width: 46px;
+  height: 46px;
+
+  border: 4px solid rgba(255,255,255,.12);
+
+  border-top-color: var(--red);
+
+  border-radius: 50%;
+
+  animation: spin .8s linear infinite;
+}
+
+#loading-text {
+  color: #bbb;
+
+  font-size: 13px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =====================================================
+   TOP OVERLAY
+===================================================== */
+
+.player-top-overlay {
+  position: absolute;
+
+  top: 0;
+  left: 0;
+  right: 0;
+
+  z-index: 10;
+
+  padding: 20px;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  background:
+    linear-gradient(
+      rgba(0,0,0,.80),
+      transparent
+    );
+
+  opacity: 0;
+
+  transition: .25s;
+
+  pointer-events: none;
+}
+
+.video-stage:hover .player-top-overlay,
+.video-stage.controls-visible .player-top-overlay {
+  opacity: 1;
+}
+
+.player-title-area {
+  min-width: 0;
+}
+
+.player-title-area span {
+  color: var(--red);
+
+  font-size: 8px;
+
+  font-weight: 800;
+
+  letter-spacing: 1.5px;
+}
+
+.player-title-area h3 {
+  margin-top: 4px;
+
+  font-family: "Outfit", sans-serif;
+
+  font-size: 17px;
+
+  max-width: 70vw;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+.player-top-actions button {
+  pointer-events: auto;
+
+  width: 38px;
+  height: 38px;
+
+  border: 0;
+
+  background: transparent;
+
+  color: white;
+
+  cursor: pointer;
+}
+
+
+/* =====================================================
+   CENTER PLAY
+===================================================== */
+
+.center-play {
+  position: absolute;
+
+  left: 50%;
+  top: 50%;
+
+  transform: translate(-50%,-50%);
+
+  z-index: 15;
+
+  width: 72px;
+  height: 72px;
+
+  border: 0;
+
+  border-radius: 50%;
+
+  color: white;
+
+  background: rgba(229,9,20,.96);
+
+  box-shadow:
+    0 10px 35px rgba(0,0,0,.5);
+
+  cursor: pointer;
+
+  transition: .2s;
+}
+
+.center-play:hover {
+  transform: translate(-50%,-50%) scale(1.08);
+
+  background: #f6121d;
+}
+
+.center-play.hide {
+  opacity: 0;
+
+  pointer-events: none;
+}
+
+
+/* =====================================================
+   SKIP INTRO
+===================================================== */
+
+.skip-intro-btn {
+  position: absolute;
+
+  right: 20px;
+  bottom: 90px;
+
+  z-index: 20;
+
+  display: none;
+
+  border: 1px solid rgba(255,255,255,.15);
+
+  background: rgba(20,20,25,.92);
+
+  color: white;
+
+  padding: 10px 15px;
+
+  border-radius: 7px;
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  backdrop-filter: blur(8px);
+}
+
+.skip-intro-btn.show {
+  display: block;
+}
+
+.skip-intro-btn:hover {
+  background: var(--red);
+
+  border-color: var(--red);
+}
+
+
+/* =====================================================
+   NEXT EPISODE OVERLAY
+===================================================== */
+
+.next-episode-overlay {
+  position: absolute;
+
+  right: 20px;
+  bottom: 80px;
+
+  z-index: 25;
+
+  width: min(370px, calc(100% - 40px));
+
+  padding: 16px;
+
+  display: none;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  background: rgba(15,16,22,.96);
+
+  border: 1px solid rgba(255,255,255,.1);
+
+  border-radius: 10px;
+
+  box-shadow: 0 15px 50px rgba(0,0,0,.7);
+
+  backdrop-filter: blur(15px);
+}
+
+.next-episode-overlay.show {
+  display: flex;
+}
+
+.next-overlay-info {
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.next-overlay-info span {
+  color: var(--red);
+
+  font-size: 8px;
+
+  font-weight: 800;
+
+  letter-spacing: 1.3px;
+}
+
+.next-overlay-info strong {
+  font-family: "Outfit", sans-serif;
+
+  font-size: 14px;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+.next-overlay-actions {
+  display: flex;
+
+  gap: 7px;
+
+  flex-shrink: 0;
+}
+
+.small-control-btn,
+.play-next-btn {
+  border: 0;
+
+  padding: 8px 11px;
+
+  border-radius: 6px;
+
+  cursor: pointer;
+
+  font-size: 11px;
+
+  font-weight: 700;
+}
+
+.small-control-btn {
+  background: #282b34;
+
+  color: #ddd;
+}
+
+.play-next-btn {
+  background: var(--red);
+
+  color: white;
+}
+
+
+/* =====================================================
+   ERROR
+===================================================== */
+
+.player-error {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 60;
+
+  display: none;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  text-align: center;
+
+  padding: 25px;
+
+  background: rgba(0,0,0,.96);
+}
+
+.player-error.show {
+  display: flex;
+}
+
+.error-icon {
+  font-size: 42px;
+
+  color: var(--red);
+
+  margin-bottom: 15px;
+}
+
+.player-error h3 {
+  font-family: "Outfit", sans-serif;
+
+  font-size: 20px;
+}
+
+.player-error p {
+  color: var(--muted);
+
+  font-size: 13px;
+
+  margin: 8px 0 18px;
+}
+
+.retry-btn {
+  border: 0;
+
+  background: var(--red);
+
+  color: white;
+
+  padding: 10px 18px;
+
+  border-radius: 7px;
+
+  cursor: pointer;
+
+  font-weight: 700;
+}
+
+
+/* =====================================================
+   CONTROLS
+===================================================== */
+
+.player-controls {
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  z-index: 30;
+
+  padding: 0 16px 12px;
+
+  background:
+    linear-gradient(
+      transparent,
+      rgba(0,0,0,.96)
+    );
+
+  opacity: 0;
+
+  transition: opacity .25s;
+}
+
+.video-stage:hover .player-controls,
+.video-stage.controls-visible .player-controls {
+  opacity: 1;
+}
+
+
+/* =====================================================
+   PROGRESS
+===================================================== */
+
+.progress-container {
+  position: relative;
+
+  height: 22px;
+
+  display: flex;
+
+  align-items: center;
+
+  cursor: pointer;
+}
+
+.progress-container::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  right: 0;
+
+  height: 4px;
+
+  background: rgba(255,255,255,.25);
+
+  border-radius: 10px;
+}
+
+.progress-buffer,
+.progress-played {
+  position: absolute;
+
+  left: 0;
+
+  height: 4px;
+
+  border-radius: 10px;
+
+  pointer-events: none;
+}
+
+.progress-buffer {
+  background: rgba(255,255,255,.38);
+}
+
+.progress-played {
+  background: var(--red);
+}
+
+#seek-bar {
+  width: 100%;
+
+  position: relative;
+
+  z-index: 3;
+
+  appearance: none;
+
+  background: transparent;
+
+  cursor: pointer;
+}
+
+#seek-bar::-webkit-slider-runnable-track {
+  height: 4px;
+
+  background: transparent;
+}
+
+#seek-bar::-webkit-slider-thumb {
+  appearance: none;
+
+  width: 13px;
+  height: 13px;
+
+  margin-top: -4px;
+
+  border-radius: 50%;
+
+  background: white;
+
+  opacity: 0;
+
+  transition: .2s;
+}
+
+.progress-container:hover #seek-bar::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+
+/* =====================================================
+   CONTROL ROW
+===================================================== */
+
+.control-row {
+  min-height: 42px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+}
+
+.control-left,
+.control-right {
+  display: flex;
+
+  align-items: center;
+
+  gap: 3px;
+}
+
+.control-left button,
+.control-right button,
+.quality-menu-wrapper > button,
+.control-menu-wrapper > button {
+  width: 38px;
+  height: 38px;
+
+  border: 0;
+
+  background: transparent;
+
+  color: white;
+
+  border-radius: 6px;
+
+  cursor: pointer;
+
+  transition: .15s;
+}
+
+.control-left button:hover,
+.control-right button:hover,
+.quality-menu-wrapper > button:hover,
+.control-menu-wrapper > button:hover {
+  background: rgba(255,255,255,.12);
+}
+
+.skip-number {
+  font-size: 8px;
+
+  margin-left: -5px;
+}
+
+
+/* =====================================================
+   VOLUME
+===================================================== */
+
+.volume-box {
+  display: flex;
+
+  align-items: center;
+}
+
+#volume-slider {
+  width: 65px;
+
+  height: 4px;
+
+  appearance: none;
+
+  background: rgba(255,255,255,.3);
+
+  border-radius: 10px;
+
+  cursor: pointer;
+}
+
+#volume-slider::-webkit-slider-thumb {
+  appearance: none;
+
+  width: 11px;
+  height: 11px;
+
+  border-radius: 50%;
+
+  background: white;
+}
+
+
+/* =====================================================
+   TIME
+===================================================== */
+
+.time-display {
+  color: #ddd;
+
+  font-size: 11px;
+
+  margin-left: 5px;
+
+  white-space: nowrap;
+}
+
+
+/* =====================================================
+   MENUS
+===================================================== */
+
+.control-menu-wrapper,
+.quality-menu-wrapper {
+  position: relative;
+}
+
+.control-menu,
+.quality-menu {
+  position: absolute;
+
+  right: 0;
+
+  bottom: 43px;
+
+  min-width: 110px;
+
+  padding: 5px;
+
+  display: none;
+
+  background: #151720;
+
+  border: 1px solid var(--border);
+
+  border-radius: 8px;
+
+  box-shadow: 0 15px 40px rgba(0,0,0,.7);
+
+  z-index: 100;
+}
+
+.control-menu.open,
+.quality-menu.open {
+  display: block;
+}
+
+.control-menu button,
+.quality-menu button {
+  width: 100%;
+
+  min-height: 35px;
+
+  padding: 8px 10px;
+
+  border: 0;
+
+  background: transparent;
+
+  color: #ddd;
+
+  border-radius: 5px;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  font-size: 11px;
+}
+
+.control-menu button:hover,
+.control-menu button.active,
+.quality-menu button:hover,
+.quality-menu button.active {
+  background: var(--red);
+
+  color: white;
+}
+
+
+/* =====================================================
+   RESUME
+===================================================== */
+
+.resume-box {
+  display: none;
+
+  margin-top: 12px;
+
+  padding: 12px 15px;
+
+  background: #11141c;
+
+  border: 1px solid var(--border);
+
+  border-radius: 9px;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  color: #ddd;
+
+  font-size: 13px;
+}
+
+.resume-box.show {
+  display: flex;
+}
+
+.resume-box > div:first-child {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+}
+
+.resume-box i {
+  color: var(--red);
+}
+
+.resume-box strong {
+  color: white;
+}
+
+.resume-actions {
+  display: flex;
+
+  gap: 7px;
+}
+
+.resume-actions button {
+  border: 0;
+
+  background: var(--red);
+
+  color: white;
+
+  padding: 8px 14px;
+
+  border-radius: 6px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.resume-actions .restart-btn {
+  background: #292c35;
+}
+
+
+/* =====================================================
+   META
+===================================================== */
+
+.watch-meta-box {
+  margin-top: 25px;
+
+  display: grid;
+
+  grid-template-columns: minmax(0,1fr) 360px;
+
+  gap: 30px;
+}
+
+.meta-info {
+  min-width: 0;
+}
+
+.now-playing {
+  display: flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  color: var(--red);
+
+  font-size: 10px;
+
+  font-weight: 800;
+
+  letter-spacing: 1px;
+
+  margin-bottom: 9px;
+}
+
+.title-line {
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 20px;
+}
+
+.content-type-label {
+  color: var(--red);
+
+  font-size: 9px;
+
+  font-weight: 800;
+
+  letter-spacing: 1.5px;
+}
+
+.meta-info h1 {
+  font-family: "Outfit", sans-serif;
+
+  font-size: clamp(26px,3vw,38px);
+
+  line-height: 1.1;
+
+  font-weight: 800;
+
+  margin: 5px 0 12px;
+}
+
+.tag-row {
+  display: flex;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 9px;
+
+  margin-bottom: 15px;
+
+  color: #9ca3af;
+
+  font-size: 13px;
+}
+
+.tag-pill {
+  background: var(--red);
+
+  color: white;
+
+  padding: 4px 8px;
+
+  border-radius: 4px;
+
+  font-size: 10px;
+
+  font-weight: 800;
+}
+
+.dot {
+  color: #555;
+}
+
+.meta-info > p {
+  max-width: 800px;
+
+  color: #a6aab3;
+
+  line-height: 1.7;
+
+  font-size: 14px;
+}
+
+
+/* =====================================================
+   WATCH INFO
+===================================================== */
+
+.watch-info-row {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 15px;
+
+  margin-top: 22px;
+}
+
+.info-item {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  color: #777;
+
+  font-size: 11px;
+}
+
+.info-item i {
+  color: var(--red);
+}
+
+
+/* =====================================================
+   EPISODES
+===================================================== */
+
+.episodes-drawer {
+  height: 480px;
+
+  padding: 17px;
+
+  display: none;
+
+  flex-direction: column;
+
+  background: #101218;
+
+  border: 1px solid var(--border);
+
+  border-radius: 12px;
+}
+
+.episodes-drawer.show {
+  display: flex !important;
+}
+
+.episodes-heading {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 10px;
+
+  margin-bottom: 14px;
+}
+
+.episodes-heading h3 {
+  font-family: "Outfit", sans-serif;
+
+  font-size: 18px;
+}
+
+.episodes-heading h3 i {
+  color: var(--red);
+
+  margin-right: 5px;
+}
+
+.series-name-small {
+  display: block;
+
+  color: #666;
+
+  font-size: 9px;
+
+  margin-top: 2px;
+}
+
+.episode-count {
+  min-width: 28px;
+  height: 28px;
+
+  padding: 0 8px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #20232d;
+
+  color: #bbb;
+
+  font-size: 10px;
+
+  font-weight: 700;
+}
+
+
+/* =====================================================
+   SEASONS
+===================================================== */
+
+.season-selector {
+  display: flex;
+
+  gap: 7px;
+
+  overflow-x: auto;
+
+  padding-bottom: 9px;
+
+  margin-bottom: 5px;
+}
+
+.season-selector::-webkit-scrollbar {
+  height: 3px;
+}
+
+.season-selector button {
+  flex-shrink: 0;
+
+  border: 1px solid var(--border);
+
+  background: #191c25;
+
+  color: #bbb;
+
+  padding: 6px 10px;
+
+  border-radius: 5px;
+
+  cursor: pointer;
+
+  font-size: 10px;
+
+  font-weight: 700;
+}
+
+.season-selector button:hover,
+.season-selector button.active {
+  background: var(--red);
+
+  border-color: var(--red);
+
+  color: white;
+}
+
+
+/* =====================================================
+   EPISODE LIST
+===================================================== */
+
+.episodes-scroll {
+  flex: 1;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 8px;
+
+  overflow-y: auto;
+
+  padding-right: 3px;
+}
+
+.episodes-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.episodes-scroll::-webkit-scrollbar-thumb {
+  background: #333;
+
+  border-radius: 10px;
+}
+
+.ep-card {
+  display: flex;
+
+  gap: 10px;
+
+  padding: 8px;
+
+  background: #181b24;
+
+  border: 1px solid transparent;
+
+  border-radius: 7px;
+
+  cursor: pointer;
+
+  transition: .2s;
+}
+
+.ep-card:hover {
+  background: #20232d;
+
+  border-color: rgba(255,255,255,.08);
+}
+
+.ep-card.active {
+  background: rgba(229,9,20,.15);
+
+  border-color: rgba(229,9,20,.55);
+}
+
+.ep-card.watched::after {
+  content: "✓";
+
+  margin-left: auto;
+
+  align-self: center;
+
+  color: #10b981;
+
+  font-weight: 800;
+}
+
+.ep-thumb {
+  width: 85px;
+  height: 50px;
+
+  flex-shrink: 0;
+
+  object-fit: cover;
+
+  border-radius: 5px;
+
+  background: #08090c;
+}
+
+.ep-info {
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+}
+
+.ep-info strong {
+  font-size: 11px;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  margin-bottom: 4px;
+}
+
+.ep-info span {
+  color: #777;
+
+  font-size: 9px;
+}
+
+.episodes-loading,
+.episodes-empty {
+  color: #777;
+
+  text-align: center;
+
+  padding: 30px 10px;
+
+  font-size: 12px;
+}
+
+
+/* =====================================================
+   NEXT EPISODE BOX
+===================================================== */
+
+.next-episode-box {
+  display: none;
+
+  margin-top: 22px;
+
+  padding: 14px 16px;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(229,9,20,.08),
+      rgba(255,255,255,.02)
+    );
+
+  border: 1px solid rgba(229,9,20,.2);
+
+  border-radius: 10px;
+
+  align-items: center;
+
+  justify-content: space-between;
+}
+
+.next-episode-box.show {
+  display: flex;
+}
+
+.next-info {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.next-info span {
+  color: var(--red);
+
+  font-size: 9px;
+
+  font-weight: 800;
+
+  letter-spacing: 1.2px;
+}
+
+.next-info strong {
+  font-family: "Outfit", sans-serif;
+
+  font-size: 15px;
+}
+
+.next-episode-box button {
+  border: 0;
+
+  background: var(--red);
+
+  color: white;
+
+  padding: 9px 13px;
+
+  border-radius: 6px;
+
+  cursor: pointer;
+
+  font-weight: 700;
+
+  font-size: 11px;
+}
+
+
+/* =====================================================
+   FULLSCREEN
+===================================================== */
+
+.video-stage:fullscreen {
+  width: 100vw;
+
+  height: 100vh;
+
+  aspect-ratio: auto;
+
+  border-radius: 0;
+}
+
+.video-stage:-webkit-full-screen {
+  width: 100vw;
+
+  height: 100vh;
+
+  aspect-ratio: auto;
+
+  border-radius: 0;
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 900px) {
+
+  .theater-container {
+    margin-top: 12px;
+
+    padding: 0 10px;
+  }
+
+  .watch-header {
+    height: 58px;
+
+    padding: 0 12px;
+  }
+
+  .back-btn {
+    padding: 8px 10px;
+  }
+
+  .header-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .video-stage {
+    border-radius: 8px;
+  }
+
+  .watch-meta-box {
+    grid-template-columns: 1fr;
+
+    gap: 20px;
+  }
+
+  .episodes-drawer {
+    height: 400px;
+  }
+
+  .player-controls {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .volume-box {
+    display: none;
+  }
+
+  .time-display {
+    font-size: 9px;
+  }
+
+  .skip-number {
+    display: none;
+  }
+
+  #quality-label,
+  #speed-label {
+    display: none;
+  }
+
+  .center-play {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 550px) {
+
+  .header-title h3 {
+    font-size: 13px;
+  }
+
+  .header-actions {
+    display: none;
+  }
+
+  .player-controls {
+    padding-bottom: 5px;
+  }
+
+  .control-left button,
+  .control-right button,
+  .quality-menu-wrapper > button,
+  .control-menu-wrapper > button {
+    width: 31px;
+    height: 31px;
+  }
+
+  .time-display {
+    margin-left: 1px;
+
+    font-size: 8px;
+  }
+
+  .meta-info h1 {
+    font-size: 25px;
+  }
+
+  .resume-box {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    font-size: 11px;
+  }
+
+  .resume-actions {
+    width: 100%;
+  }
+
+  .resume-actions button {
+    flex: 1;
+  }
+
+  .next-episode-box {
+    align-items: flex-start;
+
+    gap: 15px;
+
+    flex-direction: column;
+  }
+
+  .next-episode-box button {
+    width: 100%;
+  }
+
+  .next-episode-overlay {
+    right: 10px;
+    bottom: 65px;
+
+    width: calc(100% - 20px);
+
+    flex-direction: column;
+
+    align-items: stretch;
+  }
+
+  .next-overlay-actions {
+    width: 100%;
+  }
+
+  .next-overlay-actions button {
+    flex: 1;
+  }
+
+  .skip-intro-btn {
+    right: 10px;
+    bottom: 60px;
+
+    font-size: 10px;
+
+    padding: 8px 11px;
+  }
+}
+
+
+/* =====================================================
+   TOUCH DEVICES
+===================================================== */
+
+@media (hover: none) {
+
+  .player-controls {
+    opacity: 1;
+  }
+
+  .player-top-overlay {
+    opacity: 1;
+  }
+
+  .center-play {
+    opacity: 1;
+  }
+}
+
+
+/* =====================================================
+   RESPONSIVE — additional fine-tuning
+   (visual/layout only — no functionality changed)
+===================================================== */
+
+html, body { max-width: 100%; overflow-x: hidden; }
+
+/* ---------- Tablets (768px - 1024px) ---------- */
+@media (max-width: 1024px) and (min-width: 901px) {
+  .theater-container { padding: 0 16px; }
+  .watch-meta-box { grid-template-columns: minmax(0,1fr) 300px; gap: 20px; }
+  .episodes-drawer { height: 440px; }
+}
+
+/* ---------- Small mobile phones (<=480px) ---------- */
+@media (max-width: 480px) {
+  .watch-header { padding: 0 10px; gap: 10px; }
+  .back-btn span { display: none; }
+  .back-btn { padding: 8px; }
+  .header-title h3 { font-size: 12px; }
+
+  .theater-container { padding: 0 6px; }
+  .video-stage { border-radius: 6px; }
+
+  .control-row { min-height: 36px; }
+  .control-left, .control-right { gap: 0; }
+
+  .meta-info h1 { font-size: 21px; }
+  .tag-row { font-size: 11px; gap: 6px; }
+  .meta-info > p { font-size: 12.5px; }
+
+  .watch-info-row { gap: 10px; }
+  .info-item { font-size: 10px; }
+
+  .ep-thumb { width: 68px; height: 40px; }
+  .episodes-drawer { height: 360px; padding: 12px; }
+}
+
+/* ---------- Extra-small phones (<=360px) ---------- */
+@media (max-width: 360px) {
+  .header-title h3 { font-size: 11px; }
+  .center-play { width: 50px; height: 50px; font-size: 14px; }
+  .meta-info h1 { font-size: 19px; }
+  .control-left button, .control-right button,
+  .quality-menu-wrapper > button, .control-menu-wrapper > button {
+    width: 28px; height: 28px;
+  }
+}
+
+/* ---------- Fix: fullscreen button getting clipped on very narrow
+   players (control row had too many buttons to fit in one line) ---------- */
+@media (max-width: 420px) {
+  /* Free up space by hiding the least essential controls first */
+  #prev-episode-btn,
+  #next-episode-btn {
+    display: none;
+  }
+
+  .control-left { gap: 0; }
+  .control-right { gap: 0; }
+  .time-display { font-size: 8px; margin-left: 2px; }
+
+  /* Safety net: if buttons still don't all fit, let the row scroll
+     horizontally INSIDE the player instead of clipping off-screen */
+  .control-row {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+  }
+  .control-row::-webkit-scrollbar { display: none; }
+
+  .control-left,
+  .control-right {
+    flex-shrink: 0;
+  }
+}
+
+/* ---------- Ultra-narrow (<=300px) ---------- */
+@media (max-width: 300px) {
+  /* Also hide CC toggle to make more room; core playback + fullscreen stay */
+  #cc-btn { display: none; }
+
+  .control-left button, .control-right button,
+  .quality-menu-wrapper > button, .control-menu-wrapper > button {
+    width: 26px; height: 26px;
+  }
+}

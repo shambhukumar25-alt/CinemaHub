@@ -1,0 +1,109 @@
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif; }
+body { background:#0a0b0e; color:#fff; }
+
+.admin-header { padding:18px 30px; background:#12141c; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; }
+.brand { display:flex; align-items:center; gap:12px; }
+.admin-icon { font-size:1.8rem; }
+.brand h2 { font-family:'Outfit', sans-serif; font-size:1.3rem; }
+
+.admin-container { max-width:1300px; margin:30px auto; padding:0 24px; }
+.admin-tabs { display:flex; gap:10px; margin-bottom:24px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px; }
+.tab-btn { background:#12141c; color:#9ca3af; border:1px solid rgba(255,255,255,0.08); padding:10px 22px; border-radius:6px; font-weight:600; cursor:pointer; font-size:0.9rem; }
+.tab-btn.active { background:#e50914; color:#fff; border-color:#e50914; }
+
+.tab-panel { display:none; }
+.tab-panel.active { display:block; }
+
+.admin-card { background:#12141c; padding:24px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); margin-bottom:30px; }
+.admin-card h3 { font-family:'Outfit', sans-serif; margin-bottom:18px; }
+.form-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; margin-bottom:16px; }
+
+.input-grp { display:flex; flex-direction:column; gap:6px; }
+.input-grp label { font-size:0.78rem; color:#9ca3af; font-weight:600; }
+.input-grp input, .input-grp select { background:#1a1d29; border:1px solid rgba(255,255,255,0.1); color:#fff; padding:10px; border-radius:6px; outline:none; }
+
+.table-card { background:#12141c; padding:20px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); }
+.adm-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+.adm-table th, .adm-table td { padding:12px; text-align:left; border-bottom:1px solid rgba(255,255,255,0.06); }
+.adm-table th { background:#1a1d29; color:#9ca3af; }
+
+.btn { padding:10px 20px; border-radius:6px; font-weight:600; cursor:pointer; border:none; }
+.btn-red { background:#e50914; color:#fff; }
+.btn-red:hover { background:#b80710; }
+.btn-dark { background:#1a1d29; color:#fff; border:1px solid rgba(255,255,255,0.1); }
+.btn-sm { padding:6px 12px; font-size:0.8rem; }
+.btn-danger { background:#dc2626; color:#fff; }
+
+.text-red { color:#e50914; }
+.text-cyan { color:#06b6d4; }
+.text-gold { color:#f59e0b; }
+
+/* =====================================================
+   RESPONSIVE — added for full-device support
+   (visual/layout only — no functionality changed)
+===================================================== */
+
+html, body { max-width: 100%; overflow-x: hidden; }
+img { max-width: 100%; height: auto; }
+
+/* Let the table scroll horizontally instead of breaking layout */
+.table-card { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.adm-table { min-width: 560px; }
+
+/* ---------- Laptops (1025px - 1440px) ---------- */
+@media (max-width: 1440px) {
+  .admin-container { max-width: 1100px; }
+}
+
+/* ---------- Tablets (768px - 1024px) ---------- */
+@media (max-width: 1024px) {
+  .admin-container { padding: 0 18px; }
+  .form-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+}
+
+/* ---------- Large phones / small tablets (481px - 767px) ---------- */
+@media (max-width: 767px) {
+  .admin-header { padding: 14px 18px; flex-wrap: wrap; gap: 10px; }
+  .brand h2 { font-size: 1.05rem; }
+  .admin-icon { font-size: 1.4rem; }
+
+  .admin-container { margin: 20px auto; padding: 0 14px; }
+
+  .admin-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    gap: 8px;
+  }
+  .admin-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn { flex-shrink: 0; padding: 9px 16px; font-size: 0.82rem; }
+
+  .admin-card { padding: 18px; }
+  .form-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+
+  .table-card { padding: 16px; }
+}
+
+/* ---------- Small mobile phones (320px - 480px) ---------- */
+@media (max-width: 480px) {
+  .admin-header { padding: 12px 14px; }
+  .brand { gap: 8px; }
+  .brand h2 { font-size: 0.95rem; }
+  .admin-header .btn span,
+  .admin-header .btn { font-size: 0.78rem; padding: 8px 12px; }
+
+  .admin-container { padding: 0 10px; }
+  .admin-card { padding: 14px; }
+  .admin-card h3 { font-size: 1rem; }
+
+  .form-grid { grid-template-columns: 1fr; gap: 10px; }
+  .input-grp input, .input-grp select { padding: 9px; font-size: 0.85rem; }
+
+  .btn:not(.btn-sm) { padding: 9px 14px; font-size: 0.85rem; }
+  .admin-card button[type="submit"] { width: 100%; justify-content: center; }
+
+  .table-card { padding: 12px; }
+  .adm-table { min-width: 480px; font-size: 0.8rem; }
+  .adm-table th, .adm-table td { padding: 9px 8px; }
+}

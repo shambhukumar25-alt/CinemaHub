@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="favico.ico" type="image/x-icon">
+  <title>CinemaHub - Master Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Inter:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+  <header class="admin-header">
+    <div class="brand">
+      <i class="fa-solid fa-crown text-gold admin-icon"></i>
+      <h2>CinemaHub Admin Console</h2>
+    </div>
+    <button class="btn btn-dark" onclick="window.location.href='home.html'"><i class="fa-solid fa-house"></i> Go to
+      App</button>
+  </header>
+
+  <div class="admin-container">
+
+    <div class="admin-tabs">
+      <button class="tab-btn active" onclick="switchTab('movies', this)"><i class="fa-solid fa-film"></i>
+        Movies</button>
+      <button class="tab-btn" onclick="switchTab('series', this)"><i class="fa-solid fa-tv"></i> Web Series</button>
+      <button class="tab-btn" onclick="switchTab('episodes', this)"><i class="fa-solid fa-video"></i> Episodes (Video
+        Links)</button>
+      <button class="tab-btn" onclick="switchTab('users', this)"><i class="fa-solid fa-users"></i> Users</button>
+    </div>
+
+    <!-- TAB 1: MOVIES -->
+    <div class="tab-panel active" id="panel-movies">
+      <form class="admin-card" onsubmit="addMovie(event)">
+        <h3><i class="fa-solid fa-plus-circle text-red"></i> Add New Movie</h3>
+        <div class="form-grid">
+          <div class="input-grp"><label>Movie Name *</label><input type="text" id="m-name" required></div>
+          <div class="input-grp"><label>Poster Image URL *</label><input type="url" id="m-img" required></div>
+          <div class="input-grp"><label>Banner Image URL</label><input type="url" id="m-banner"></div>
+          <div class="input-grp"><label>Video Stream URL *</label><input type="text" id="m-vid" required></div>
+          <div class="input-grp"><label>Trailer URL</label><input type="text" id="m-trailer"></div>
+          <div class="input-grp"><label>Genre</label><input type="text" id="m-genre" placeholder="Action, Drama"></div>
+          <div class="input-grp"><label>Year</label><input type="number" id="m-year" value="2024"></div>
+          <div class="input-grp"><label>Quality</label><input type="text" id="m-quality" value="1080p FHD"></div>
+        </div>
+        <button type="submit" class="btn btn-red" id="btn-save-m"><i class="fa-solid fa-cloud-arrow-up"></i> Publish
+          Movie</button>
+      </form>
+
+      <div class="table-card">
+        <h3>Existing Movies</h3>
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Poster</th>
+              <th>Name</th>
+              <th>Genre</th>
+              <th>Year</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-movies"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: SERIES -->
+    <div class="tab-panel" id="panel-series">
+      <form class="admin-card" onsubmit="addSeries(event)">
+        <h3><i class="fa-solid fa-plus-circle text-cyan"></i> Add New Series</h3>
+        <div class="form-grid">
+          <div class="input-grp"><label>Series Name *</label><input type="text" id="s-name" required></div>
+          <div class="input-grp"><label>Poster Image URL *</label><input type="url" id="s-img" required></div>
+          <div class="input-grp"><label>Banner Image URL</label><input type="url" id="s-banner"></div>
+          <div class="input-grp"><label>Genre</label><input type="text" id="s-genre"></div>
+          <div class="input-grp"><label>Year</label><input type="number" id="s-year" value="2024"></div>
+        </div>
+        <button type="submit" class="btn btn-red" id="btn-save-s"><i class="fa-solid fa-cloud-arrow-up"></i> Publish
+          Series</button>
+      </form>
+
+      <div class="table-card">
+        <h3>Existing Series</h3>
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Poster</th>
+              <th>Series Name</th>
+              <th>Genre</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-series"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: EPISODES (VIDEOS) -->
+    <div class="tab-panel" id="panel-episodes">
+      <form class="admin-card" onsubmit="addEpisode(event)">
+        <h3><i class="fa-solid fa-plus-circle text-gold"></i> Add Episode & Video URL</h3>
+        <div class="form-grid">
+          <div class="input-grp"><label>Select Series *</label><select id="ep-series" required></select></div>
+          <div class="input-grp"><label>Season Number *</label><input type="number" id="ep-season" value="1" min="1"
+              required></div>
+          <div class="input-grp"><label>Episode Number *</label><input type="number" id="ep-num" value="1" min="1"
+              required></div>
+          <div class="input-grp"><label>Episode Title</label><input type="text" id="ep-title"
+              placeholder="e.g. Episode 1"></div>
+          <div class="input-grp"><label>Video Stream URL (.mp4, .m3u8, Drive) *</label><input type="text" id="ep-vid"
+              placeholder="https://.../video.mp4" required></div>
+          <div class="input-grp"><label>Thumbnail Image URL</label><input type="url" id="ep-img"
+              placeholder="https://.../thumb.jpg"></div>
+        </div>
+        <button type="submit" class="btn btn-red" id="btn-save-ep"><i class="fa-solid fa-cloud-arrow-up"></i> Save
+          Episode</button>
+      </form>
+    </div>
+
+    <!-- TAB 4: USERS -->
+    <div class="tab-panel" id="panel-users">
+      <div class="table-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3>Registered Users List</h3>
+          <button class="btn btn-dark" onclick="fetchUsers()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+        </div>
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Toggle Action</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-users"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="config.js"></script>
+  <script type="module" src="./public/admin.js"></script>
+</body>
+
+</html>

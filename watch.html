@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="favico.ico" type="image/x-icon">
+
+  <title>CinemaHub</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  >
+
+  <!-- HLS.js -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+  <!-- Vimeo Player -->
+  <script src="https://player.vimeo.com/api/player.js"></script>
+
+  <link rel="stylesheet" href="watch.css">
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="watch-header">
+
+    <button id="back-btn" class="back-btn">
+      <i class="fa-solid fa-arrow-left"></i>
+      <span>Back to Browse</span>
+    </button>
+
+    <div class="header-title">
+      <small>NOW PLAYING</small>
+      <h3 id="watch-title-header">Loading...</h3>
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        id="header-pip-btn"
+        class="header-icon-btn"
+        title="Picture in Picture"
+        type="button"
+      >
+        <i class="fa-solid fa-clone"></i>
+      </button>
+
+      <button
+        id="header-fullscreen-btn"
+        class="header-icon-btn"
+        title="Fullscreen"
+        type="button"
+      >
+        <i class="fa-solid fa-expand"></i>
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <!-- MAIN -->
+  <main class="theater-container">
+
+    <!-- PLAYER -->
+    <section id="player-container" class="player-container">
+
+      <div id="video-stage" class="video-stage">
+
+        <!-- LOADING -->
+        <div id="player-loading" class="player-loading">
+
+          <div class="loader"></div>
+
+          <span id="loading-text">
+            Loading video...
+          </span>
+
+        </div>
+
+
+        <!-- =============================================
+             NATIVE HTML5 / MP4 / WEBM / HLS
+        ============================================== -->
+
+        <video
+          id="native-player"
+          class="native-player"
+          playsinline
+          preload="metadata"
+          crossorigin="anonymous"
+        ></video>
+
+
+        <!-- =============================================
+             YOUTUBE
+             
+             IMPORTANT:
+             id="iframe-player"
+             because watch.js uses this ID.
+        ============================================== -->
+
+        <iframe
+          id="iframe-player"
+          class="external-player youtube-player"
+          src="about:blank"
+          frameborder="0"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        ></iframe>
+
+
+        <!-- =============================================
+             VIMEO
+        ============================================== -->
+
+        <div
+          id="vimeo-container"
+          class="external-player vimeo-container"
+        ></div>
+
+
+        <!-- =============================================
+             TOP OVERLAY
+        ============================================== -->
+
+        <div class="player-top-overlay">
+
+          <div class="player-title-area">
+
+            <span id="player-type-label">
+              MOVIE
+            </span>
+
+            <h3 id="player-content-title">
+              Loading...
+            </h3>
+
+          </div>
+
+          <div class="player-top-actions">
+
+            <button
+              id="top-pip-btn"
+              title="Picture in Picture"
+              type="button"
+            >
+              <i class="fa-solid fa-clone"></i>
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- CENTER PLAY -->
+
+        <button
+          id="center-play"
+          class="center-play"
+          title="Play"
+          type="button"
+        >
+          <i class="fa-solid fa-play"></i>
+        </button>
+
+
+        <!-- SKIP INTRO -->
+
+        <button
+          id="skip-intro-btn"
+          class="skip-intro-btn"
+          type="button"
+        >
+          <i class="fa-solid fa-forward"></i>
+          Skip Intro
+        </button>
+
+
+        <!-- NEXT EPISODE OVERLAY -->
+
+        <div
+          id="next-episode-overlay"
+          class="next-episode-overlay"
+        >
+
+          <div class="next-overlay-info">
+
+            <span>NEXT EPISODE</span>
+
+            <strong id="next-overlay-title">
+              Next Episode
+            </strong>
+
+          </div>
+
+          <div class="next-overlay-actions">
+
+            <button
+              id="cancel-next-btn"
+              class="small-control-btn"
+              type="button"
+            >
+              Cancel
+            </button>
+
+            <button
+              id="play-next-overlay-btn"
+              class="play-next-btn"
+              type="button"
+            >
+              <i class="fa-solid fa-play"></i>
+              Play Now
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- ERROR -->
+
+        <div
+          id="player-error"
+          class="player-error"
+        >
+
+          <div class="error-icon">
+            <i class="fa-solid fa-circle-exclamation"></i>
+          </div>
+
+          <h3>Video unavailable</h3>
+
+          <p id="player-error-message">
+            Unable to play this video.
+          </p>
+
+          <button
+            id="retry-btn"
+            class="retry-btn"
+            type="button"
+          >
+            <i class="fa-solid fa-rotate-right"></i>
+            Retry
+          </button>
+
+        </div>
+
+
+        <!-- =============================================
+             CUSTOM CONTROLS
+        ============================================== -->
+
+        <div
+          id="player-controls"
+          class="player-controls"
+        >
+
+          <!-- PROGRESS -->
+
+          <div
+            id="progress-container"
+            class="progress-container"
+          >
+
+            <div
+              id="progress-buffer"
+              class="progress-buffer"
+            ></div>
+
+            <div
+              id="progress-played"
+              class="progress-played"
+            ></div>
+
+            <input
+              id="seek-bar"
+              type="range"
+              min="0"
+              max="100"
+              value="0"
+              step="0.1"
+              aria-label="Video progress"
+            >
+
+          </div>
+
+
+          <!-- CONTROL ROW -->
+
+          <div class="control-row">
+
+            <!-- LEFT CONTROLS -->
+
+            <div class="control-left">
+
+              <button
+                id="play-pause-btn"
+                title="Play / Pause"
+                type="button"
+              >
+                <i class="fa-solid fa-play"></i>
+              </button>
+
+
+              <button
+                id="back10-btn"
+                title="Back 10 seconds"
+                type="button"
+              >
+                <i class="fa-solid fa-rotate-left"></i>
+                <span class="skip-number">10</span>
+              </button>
+
+
+              <button
+                id="forward10-btn"
+                title="Forward 10 seconds"
+                type="button"
+              >
+                <i class="fa-solid fa-rotate-right"></i>
+                <span class="skip-number">10</span>
+              </button>
+
+
+              <!-- VOLUME -->
+
+              <div class="volume-box">
+
+                <button
+                  id="mute-btn"
+                  title="Mute"
+                  type="button"
+                >
+                  <i class="fa-solid fa-volume-high"></i>
+                </button>
+
+                <input
+                  id="volume-slider"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value="1"
+                  aria-label="Volume"
+                >
+
+              </div>
+
+
+              <span
+                id="time-display"
+                class="time-display"
+              >
+                00:00 / 00:00
+              </span>
+
+            </div>
+
+
+            <!-- RIGHT CONTROLS -->
+
+            <div class="control-right">
+
+              <button
+                id="prev-episode-btn"
+                title="Previous Episode"
+                class="episode-control"
+                type="button"
+              >
+                <i class="fa-solid fa-backward-step"></i>
+              </button>
+
+
+              <button
+                id="next-episode-btn"
+                title="Next Episode"
+                class="episode-control"
+                type="button"
+              >
+                <i class="fa-solid fa-forward-step"></i>
+              </button>
+
+
+              <!-- SPEED -->
+
+              <div class="control-menu-wrapper">
+
+                <button
+                  id="speed-btn"
+                  title="Playback speed"
+                  type="button"
+                >
+                  <i class="fa-solid fa-gauge-high"></i>
+                  <span id="speed-label">1x</span>
+                </button>
+
+                <div
+                  id="speed-menu"
+                  class="control-menu speed-menu"
+                >
+
+                  <button type="button" data-speed="0.5">0.5x</button>
+                  <button type="button" data-speed="0.75">0.75x</button>
+                  <button type="button" data-speed="1" class="active">1x</button>
+                  <button type="button" data-speed="1.25">1.25x</button>
+                  <button type="button" data-speed="1.5">1.5x</button>
+                  <button type="button" data-speed="1.75">1.75x</button>
+                  <button type="button" data-speed="2">2x</button>
+
+                </div>
+
+              </div>
+
+
+              <!-- QUALITY -->
+
+              <div class="quality-menu-wrapper">
+
+                <button
+                  id="quality-btn"
+                  title="Quality"
+                  type="button"
+                >
+                  <i class="fa-solid fa-gear"></i>
+                  <span id="quality-label">AUTO</span>
+                </button>
+
+                <div
+                  id="quality-menu"
+                  class="quality-menu"
+                >
+
+                  <button
+                    type="button"
+                    data-quality="auto"
+                    class="active"
+                  >
+                    Auto
+                  </button>
+
+                </div>
+
+              </div>
+
+
+              <!-- CC -->
+
+              <div class="control-menu-wrapper">
+
+                <button
+                  id="cc-btn"
+                  title="Subtitles / CC"
+                  type="button"
+                >
+                  <i class="fa-solid fa-closed-captioning"></i>
+                </button>
+
+                <div
+                  id="cc-menu"
+                  class="control-menu cc-menu"
+                >
+
+                  <button
+                    type="button"
+                    data-track="off"
+                    class="active"
+                  >
+                    Off
+                  </button>
+
+                </div>
+
+              </div>
+
+
+              <!-- PIP -->
+
+              <button
+                id="pip-btn"
+                title="Picture in Picture"
+                type="button"
+              >
+                <i class="fa-solid fa-clone"></i>
+              </button>
+
+
+              <!-- FULLSCREEN -->
+
+              <button
+                id="fullscreen-btn"
+                title="Fullscreen"
+                type="button"
+              >
+                <i class="fa-solid fa-expand"></i>
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- =============================================
+           RESUME
+      ============================================== -->
+
+      <div
+        id="resume-box"
+        class="resume-box"
+      >
+
+        <div>
+
+          <i class="fa-solid fa-clock-rotate-left"></i>
+
+          <span>
+            Continue watching from
+            <strong id="resume-time">00:00</strong>
+          </span>
+
+        </div>
+
+        <div class="resume-actions">
+
+          <button
+            id="resume-btn"
+            type="button"
+          >
+            Resume
+          </button>
+
+          <button
+            id="restart-btn"
+            class="restart-btn"
+            type="button"
+          >
+            Restart
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =============================================
+         META + EPISODES
+    ============================================== -->
+
+    <section class="watch-meta-box">
+
+      <div class="meta-info">
+
+        <div class="now-playing">
+
+          <i class="fa-solid fa-circle-play"></i>
+
+          <span id="now-playing-title">
+            Now Playing
+          </span>
+
+        </div>
+
+
+        <div class="title-line">
+
+          <div>
+
+            <span
+              id="content-type-label"
+              class="content-type-label"
+            >
+              MOVIE
+            </span>
+
+            <h1 id="stream-title">
+              Loading title...
+            </h1>
+
+          </div>
+
+        </div>
+
+
+        <div class="tag-row">
+
+          <span
+            class="tag-pill"
+            id="stream-quality"
+          >
+            HD
+          </span>
+
+          <span id="stream-year">
+            --
+          </span>
+
+          <span class="dot">•</span>
+
+          <span id="stream-duration">
+            --
+          </span>
+
+          <span class="dot">•</span>
+
+          <span id="stream-language">
+            --
+          </span>
+
+        </div>
+
+
+        <p id="stream-desc">
+          Loading description...
+        </p>
+
+
+        <div class="watch-info-row">
+
+          <div class="info-item">
+
+            <i class="fa-solid fa-circle-play"></i>
+
+            <span id="stream-type">
+              Movie
+            </span>
+
+          </div>
+
+          <div class="info-item">
+
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+            <span>
+              CinemaHub Player
+            </span>
+
+          </div>
+
+          <div class="info-item">
+
+            <i class="fa-solid fa-cloud-arrow-down"></i>
+
+            <span>
+              Auto Save
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- NEXT EPISODE -->
+
+        <div
+          id="next-episode-box"
+          class="next-episode-box"
+        >
+
+          <div class="next-info">
+
+            <span>NEXT EPISODE</span>
+
+            <strong id="next-episode-title">
+              Next Episode
+            </strong>
+
+          </div>
+
+          <button
+            id="play-next-btn"
+            type="button"
+          >
+            <i class="fa-solid fa-play"></i>
+            Play Next
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- =============================================
+           EPISODES
+      ============================================== -->
+
+      <aside
+        id="episodes-drawer"
+        class="episodes-drawer"
+        style="display:none;"
+      >
+
+        <div class="episodes-heading">
+
+          <div>
+
+            <h3>
+              <i class="fa-solid fa-layer-group"></i>
+              Episodes
+            </h3>
+
+            <span id="series-name-small">
+              Series
+            </span>
+
+          </div>
+
+          <span
+            id="episode-count"
+            class="episode-count"
+          >
+            0
+          </span>
+
+        </div>
+
+
+        <!-- SEASONS -->
+
+        <div
+          id="season-selector"
+          class="season-selector"
+        ></div>
+
+
+        <!-- EPISODES -->
+
+        <div
+          id="episodes-scroll"
+          class="episodes-scroll"
+        >
+
+          <div class="episodes-loading">
+            Loading episodes...
+          </div>
+
+        </div>
+
+      </aside>
+
+    </section>
+
+  </main>
+
+
+  <!-- CONFIG FIRST -->
+
+  <script type="module" src="config.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script src="https://player.vimeo.com/api/player.js"></script>
+<script src="https://geo.dailymotion.com/libs/player.js"></script>
+
+<script src="./public/watch.js" defer></script>
+
+
+</body>
+</html>
