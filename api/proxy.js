@@ -10,7 +10,8 @@ export default async function handler(req, res) {
   }
 
   // Multi-platform Environment Variable Check
-  const scriptUrl = process.env.APPS_SCRIPT_URL || process.env.GOOGLE_API_URL;
+  // const scriptUrl = process.env.APPS_SCRIPT_URL || process.env.GOOGLE_API_URL;
+  const scriptUrl = process.env.VITE_API_URL;
 
   if (!scriptUrl) {
     return res.status(500).json({ 
