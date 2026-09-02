@@ -12,7 +12,7 @@
 // // Final API Endpoint Selection
 // const API_URL = ENV_URL || FALLBACK_URL;
 // Builder build ke waqt iski jagah "/api/proxy" likh dega
-const API_URL = import.meta.env.VITE_API_URL || "/api/proxy";
+const API_URL = "/api/proxy";
 
 // Global access ke liye (taki callApi ise use kare)
 window.API_URL = API_URL;
