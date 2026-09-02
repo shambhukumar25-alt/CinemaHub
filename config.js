@@ -3,14 +3,21 @@
  *******************************************************/
 
 // 1. Vite / Bundler Environment Variable Check
-const ENV_URL = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_API_URL) 
-  ? import.meta.env.VITE_API_URL 
-  : null;
+// const ENV_URL = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_API_URL) 
+//   ? import.meta.env.VITE_API_URL 
+//   : null;
 
-// 2. Direct Fallback URL (kisi bhi hosting platform par bina server ke chalne ke liye)
+// // 2. Direct Fallback URL (kisi bhi hosting platform par bina server ke chalne ke liye)
 
-// Final API Endpoint Selection
-const API_URL = ENV_URL || FALLBACK_URL;
+// // Final API Endpoint Selection
+// const API_URL = ENV_URL || FALLBACK_URL;
+// Builder build ke waqt iski jagah "/api/proxy" likh dega
+const API_URL = import.meta.env.VITE_API_URL || "/api/proxy";
+
+// Global access ke liye (taki callApi ise use kare)
+window.API_URL = API_URL;
+const b = API_URL; 
+
 
 function getToken() {
   return localStorage.getItem("cinemahub_token");
